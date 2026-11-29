@@ -39,14 +39,14 @@ win    = E.win;
 ifi    = E.scr.ifi;
 trials = find(seq.block == b & isnan(seq.offset))';   % images not shown yet
 
-% for the progress print: part (1st/2nd condition), block within the
-% condition, and the image number counting targets only (1-150)
+% for the progress print: part (1st/2nd condition), block number in the
+% session (of all blocks), and the image number counting targets only (1-150)
 in_block   = find(seq.block == b);
 target_nr  = zeros(height(seq), 1);
 target_nr(in_block) = cumsum(~seq.is_catch(in_block));
 n_targets  = sum(~seq.is_catch(in_block));
 part       = 1 + ~strcmp(seq.condition{in_block(1)}, seq.condition{1});   % 1 or 2
-n_blocks_c = max(seq.repeat);
+n_blocks   = max(seq.block);                          % blocks in the session
 cond       = seq.condition{in_block(1)};                  % 'high' or 'low'
 tr         = cfg.triggers;
 
@@ -75,10 +75,10 @@ for t = trials
     % progress print (command window)
     if seq.is_catch(t)
         fprintf('Condition %d (%s) | block %d/%d | catch (flower)\n', ...
-            part, seq.condition{t}, seq.repeat(t), n_blocks_c);
+            part, seq.condition{t}, b, n_blocks);
     else
         fprintf('Condition %d (%s) | block %d/%d | trial %d/%d\n', ...
-            part, seq.condition{t}, seq.repeat(t), n_blocks_c, target_nr(t), n_targets);
+            part, seq.condition{t}, b, n_blocks, target_nr(t), n_targets);
     end
 
     % collect key presses while waiting (ESC stops, space = catch response)
@@ -106,8 +106,8 @@ trigger_log('flush');
 
 all_trials = find(seq.block == b);
 dur = seq.offset(all_trials) - seq.onset(all_trials);
-fprintf('Block %d (%s) done. Image duration: mean %.3f s, min %.3f, max %.3f\n', ...
-    b, seq.condition{all_trials(1)}, mean(dur), min(dur), max(dur));
+fprintf('Block %d/%d (%s) done. Image duration: mean %.3f s, min %.3f, max %.3f\n', ...
+    b, n_blocks, seq.condition{all_trials(1)}, mean(dur), min(dur), max(dur));
 [seq_scored, summary] = score_catch(seq, cfg, b);
 writetable(seq_scored, E.results_csv);   % CSV with everything so far, at every break
 fprintf('  Attention check: %d of %d flowers detected, %d false alarms, mean RT %.3f s\n', ...
