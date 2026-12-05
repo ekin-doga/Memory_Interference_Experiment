@@ -4,8 +4,10 @@ function mseq = run_memory_block(E, mseq, b)
 % Each trial:
 %   fixation (cfg.mem.iti)
 %   -> image 1 (cfg.mem.img_dur) -> fixation (cfg.mem.isi)
-%   -> image 2 (cfg.mem.img_dur)
+%   -> image 2 (cfg.mem.img_dur) -> fixation (cfg.mem.isi)
 %   -> choice screen: "first or second?", no time limit
+% The fixation after image 2 keeps the image-2 EEG epoch free of the choice
+% screen (same length as the fixation between the images).
 %
 % No breaks within a block (run_memory shows one break between the two
 % conditions). Results are saved to E.results_file (.mat) after every trial,
@@ -23,7 +25,8 @@ function mseq = run_memory_block(E, mseq, b)
 %   mseq.trig_iti         ITI fixation (block_start for the first trial of the block)
 %   mseq.trig_image1/2    image onsets (target 128 / foil 160 + category number)
 %   mseq.trig_isi         fixation between the images
-%   mseq.trig_choice      choice screen (= image 2 offset)
+%   mseq.trig_fix2        fixation after image 2 (= image 2 offset)
+%   mseq.trig_choice      choice screen (end of the fixation after image 2)
 %   (columns made by add_triggers_memory; the first trial after a resume
 %   sends block_start instead of trig_iti)
 %   block_end             fixation after the last trial
@@ -67,9 +70,13 @@ for k = 1:numel(trials)
     Screen('DrawTexture', win, E.tex2(t), [], E.img_rect);
     mseq.onset2(t) = flip_trig(win, cfg, mseq.trig_image2(t), mseq.offset1(t) + m.isi - ifi/2);
 
-    % choice screen (replaces image 2)
+    % fixation after image 2 (same duration as between the images)
+    E.draw_fix();
+    mseq.offset2(t) = flip_trig(win, cfg, mseq.trig_fix2(t), mseq.onset2(t) + m.img_dur - ifi/2);
+
+    % choice screen
     DrawFormattedText(win, m.choice_text, 'center', 'center', 0);
-    mseq.choice_onset(t) = flip_trig(win, cfg, mseq.trig_choice(t), mseq.onset2(t) + m.img_dur - ifi/2);
+    mseq.choice_onset(t) = flip_trig(win, cfg, mseq.trig_choice(t), mseq.offset2(t) + m.isi - ifi/2);
 
     [choice, t_key] = wait_for_keys(cfg, cfg.keys.choice);
     mseq.choice(t)    = choice;

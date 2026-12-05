@@ -69,7 +69,7 @@ else
     end
 end
 
-for v = {'onset1', 'offset1', 'onset2', 'choice_onset', 'choice', 'choice_rt', ...
+for v = {'onset1', 'offset1', 'onset2', 'offset2', 'choice_onset', 'choice', 'choice_rt', ...
          'correct'}
     mseq.(v{1}) = nan(height(mseq), 1);
 end
@@ -83,6 +83,10 @@ if resume
             || ~isequal(old.mseq.second_id, mseq.second_id)
         error(['The saved memory results of participant %d do not match the sequence made now ' ...
                '(was get_cfg changed, e.g. max_images_per_block?).'], subj_id);
+    end
+    if ~ismember('offset2', old.mseq.Properties.VariableNames)
+        % session started before the fixation after image 2 was added
+        old.mseq.offset2 = nan(height(old.mseq), 1);
     end
     mseq = add_triggers_memory(old.mseq, cfg);   % (re)adds the trigger columns
     n_done = sum(~isnan(mseq.choice));
