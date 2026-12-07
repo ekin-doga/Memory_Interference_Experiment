@@ -58,13 +58,13 @@ cfg.refresh_hz      = 60;    % refresh rate of the session (Hz), e.g. 120 or 60.
                              % before the session. Fullscreen stops if the screen runs at
                              % another rate; windowed tests only warn. [] = no check.
                              % All timings are in seconds and fit whole frames at 60 and 120 Hz.
-cfg.vdist           = 55;    % viewing distance (cm)
-cfg.screen_width_cm = [];    % physical width of the visible screen area (cm);
+cfg.vdist           = 88;    % viewing distance (cm), EEG lab
+cfg.screen_width_cm = 52.7;  % physical width of the visible screen area (cm), measured on the ViewPixx (1920x1080);
                              % [] = ask the system (often wrong, so measure it
                              % and fill it in for the EEG setup)
 
 % Sizes in degrees of visual angle (converted to pixels at runtime)
-cfg.img_size_deg  = 6;       % image width/height (images are square)
+cfg.img_size_deg  = 5;       % image width/height (images are square)
 cfg.catch.example_size_deg = 4;  % flowers on the start/break screens only (in the blocks they are img_size_deg)
 cfg.catch.example_gap_deg  = 1;  % space between the last text line and the flowers on those screens
 cfg.fix_size_deg  = 0.6;     % fixation point diameter (Thaler et al., 2013:
