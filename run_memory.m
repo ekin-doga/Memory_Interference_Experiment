@@ -69,7 +69,7 @@ else
     end
 end
 
-for v = {'onset1', 'offset1', 'onset2', 'offset2', 'choice_onset', 'choice', 'choice_rt', ...
+for v = {'onset1', 'offset1', 'onset2', 'offset2', 'choice_onset', 'key', 'choice', 'choice_rt', ...
          'correct'}
     mseq.(v{1}) = nan(height(mseq), 1);
 end
@@ -87,6 +87,16 @@ if resume
     if ~ismember('offset2', old.mseq.Properties.VariableNames)
         % session started before the fixation after image 2 was added
         old.mseq.offset2 = nan(height(old.mseq), 1);
+    end
+    if ~ismember('first_side', old.mseq.Properties.VariableNames)
+        % session started before the per-trial response mapping was added:
+        % keep its fixed mapping (F = first image, J = second image) for the
+        % rest of the session, so key = choice
+        old.mseq.first_side  = repmat({'left'}, height(old.mseq), 1);
+        old.mseq.correct_key = old.mseq.correct_choice;
+        old.mseq.key         = old.mseq.choice;
+        warning(['Participant %d started the memory test with the fixed mapping ' ...
+                 '(F = first, J = second); it is kept for the rest of this session.'], subj_id);
     end
     mseq = add_triggers_memory(old.mseq, cfg);   % (re)adds the trigger columns
     n_done = sum(~isnan(mseq.choice));

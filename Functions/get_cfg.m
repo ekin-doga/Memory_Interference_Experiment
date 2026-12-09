@@ -25,7 +25,7 @@ cfg.repeat      = 8;      % blocks per condition: each target is shown this many
 % blocks_per_switch = 2: H H L L H H L L ... (20 blocks; odd subj_id starts
 % with high, even with low). Must divide repeat. blocks_per_switch = repeat
 % gives all blocks of one condition, then all of the other.
-cfg.blocks_per_switch = 2;   % -> H H L L ... (16 blocks), "half done" break after block 8
+cfg.blocks_per_switch = 4;   % -> H H H H L L L L ... (16 blocks), "half done" break after block 8
 
 % TESTING ONLY: show at most this many images per block ([] = all 150).
 % Set back to [] for the real experiment!
@@ -52,7 +52,7 @@ cfg.catch.isi       = 1.500;   % ISI after a flower (s), instead of ISI_vals: mo
                                % space press (and its EEG artefacts) before the next image
 
 %% Display
-cfg.refresh_hz      = 60;    % refresh rate of the session (Hz), e.g. 120 or 60.
+cfg.refresh_hz      = 120;   % refresh rate of the session (Hz), e.g. 120 or 60.
                              % The script does NOT change the rate: set the display to it
                              % in the operating system (Linux display settings or xrandr)
                              % before the session. Fullscreen stops if the screen runs at
@@ -65,7 +65,7 @@ cfg.screen_width_cm = 52.7;  % physical width of the visible screen area (cm), m
 
 % Sizes in degrees of visual angle (converted to pixels at runtime)
 cfg.img_size_deg  = 5;       % image width/height (images are square)
-cfg.catch.example_size_deg = 4;  % flowers on the start/break screens only (in the blocks they are img_size_deg)
+cfg.catch.example_size_deg = 3;  % flowers on the start/break screens only (in the blocks they are img_size_deg)
 cfg.catch.example_gap_deg  = 1;  % space between the last text line and the flowers on those screens
 cfg.fix_size_deg  = 0.6;     % fixation point diameter (Thaler et al., 2013:
                              % 0.6 deg outer circle, 0.2 deg centre dot)
@@ -104,22 +104,33 @@ cfg.mem.iti         = 1.000;   % fixation before image 1 of each trial (s)
 cfg.mem.csv_every   = 10;      % rewrite the results CSV every this many trials (the .mat is saved after every trial)
 
 % Key names (KbName); changed here, translated to key codes below
-cfg.mem.choice_keys = {'f', 'j'};                 % first image, second image
+cfg.mem.choice_keys = {'f', 'j'};                 % LEFT label, RIGHT label of the choice screen
+% The response mapping changes from trial to trial (mseq.first_side, made in
+% create_memory_sequence): "first image" is on the left (F) or on the right (J).
+% The participant sees the mapping only on the choice screen, so no response
+% hand can be prepared during the images (EEG).
+
+% Choice screen layout (degrees of visual angle)
+cfg.mem.choice_label_offset_deg    = 4;   % horizontal distance of each label's centre from the screen centre
+cfg.mem.choice_question_offset_deg = 3;   % question this far above the screen centre (labels at the centre)
 
 % Text shown to participants (German)
 cfg.mem.instruction_text = ['Gedächtnistest\n\n' ...
     'In jedem Durchgang sehen Sie nacheinander zwei Bilder.\n' ...
     'Eines davon haben Sie in der ersten Sitzung gesehen,\n' ...
     'das andere ist ein neues Bild.\n\n' ...
-    'Drücken Sie nach dem zweiten Bild\n' ...
-    'F, wenn Sie das ERSTE Bild schon einmal gesehen haben.\n' ...
-    'J, wenn Sie das ZWEITE Bild schon einmal gesehen haben.\n' ...
+    'Nach dem zweiten Bild sehen Sie links und rechts\n' ...
+    '"erstes Bild" und "zweites Bild".\n' ...
+    'Drücken Sie F für die Antwort LINKS und J für die Antwort RECHTS.\n' ...
+    'Die Seiten wechseln von Durchgang zu Durchgang:\n' ...
+    'Bitte lesen Sie jedes Mal genau, was links und was rechts steht.\n' ...
     'Bitte antworten Sie so schnell und so genau wie möglich.\n\n' ...
     'Halten Sie den Blick auf den schwarzen Punkt in der Bildschirmmitte\n' ...
     'und versuchen Sie, nicht zu blinzeln, während ein Bild gezeigt wird.\n\n' ...
     'Drücken Sie eine beliebige Taste, um zu beginnen.'];
-cfg.mem.choice_text = ['Welches Bild haben Sie schon einmal gesehen?\n\n' ...
-    'F = erstes Bild          J = zweites Bild'];
+cfg.mem.choice_question = 'Welches Bild haben Sie schon einmal gesehen?';
+cfg.mem.choice_labels   = {'erstes Bild', 'zweites Bild'};   % drawn left/right by first_side;
+                                                             % the key (F/J) is shown under each label
 cfg.mem.part_break_text = ['Pause\n\nDer erste Teil ist geschafft.\n\n' ...
     'Drücken Sie eine beliebige Taste,\n' ...
     'um mit dem zweiten Teil fortzufahren.'];

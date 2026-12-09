@@ -9,6 +9,14 @@ function mseq = run_memory_block(E, mseq, b)
 % The fixation after image 2 keeps the image-2 EEG epoch free of the choice
 % screen (same length as the fixation between the images).
 %
+% Choice screen: the question above the centre, and the labels "erstes Bild"
+% and "zweites Bild" left and right of the centre with the key under each
+% (F = left, J = right; cfg.mem.choice_keys). Which label is on the left
+% changes per trial (mseq.first_side), so the response hand is only known
+% once the choice screen appears. Saved per trial: key (1 = F/left,
+% 2 = J/right), choice (1 = first image, 2 = second image, from key and
+% first_side), correct (choice == correct_choice).
+%
 % No breaks within a block (run_memory shows one break between the two
 % conditions). Results are saved to E.results_file (.mat) after every trial,
 % so an ESC loses at most the current trial. The results CSV (E.results_csv)
@@ -46,6 +54,18 @@ outcome  = {'wrong', 'correct'};
 cond     = mseq.condition{in_block(1)};     % 'high' or 'low'
 tr       = cfg.triggers;
 
+% choice screen layout: a rect around each label position, text centred in it
+ppd   = E.scr.pixperdeg;
+cx    = E.scr.center_X;
+cy    = E.scr.center_Y;
+win_rect = Screen('Rect', win);
+lab_dx   = m.choice_label_offset_deg * ppd;
+lab_rect = {[cx - 2*lab_dx, cy - 2*ppd, cx,            cy + 2*ppd], ...   % left label
+            [cx,            cy - 2*ppd, cx + 2*lab_dx, cy + 2*ppd]};      % right label
+q_rect   = [win_rect(1), cy - m.choice_question_offset_deg * ppd - ppd, ...
+            win_rect(3), cy - m.choice_question_offset_deg * ppd + ppd];
+key_name = upper(m.choice_keys);           % 'F' (left), 'J' (right)
+
 for k = 1:numel(trials)
     t = trials(k);
     trigger_log('context', b, mseq.trial(t));
@@ -74,12 +94,28 @@ for k = 1:numel(trials)
     E.draw_fix();
     mseq.offset2(t) = flip_trig(win, cfg, mseq.trig_fix2(t), mseq.onset2(t) + m.img_dur - ifi/2);
 
-    % choice screen
-    DrawFormattedText(win, m.choice_text, 'center', 'center', 0);
+    % choice screen: labels on the sides given by first_side
+    first_left = strcmp(mseq.first_side{t}, 'left');
+    if first_left
+        side_label = m.choice_labels;              % {left, right}
+    else
+        side_label = m.choice_labels([2 1]);
+    end
+    DrawFormattedText(win, m.choice_question, 'center', 'center', 0, [], [], [], [], [], q_rect);
+    for s = 1:2
+        DrawFormattedText(win, sprintf('%s\n\n%s', side_label{s}, key_name{s}), ...
+            'center', 'center', 0, [], [], [], [], [], lab_rect{s});
+    end
     mseq.choice_onset(t) = flip_trig(win, cfg, mseq.trig_choice(t), mseq.offset2(t) + m.isi - ifi/2);
 
-    [choice, t_key] = wait_for_keys(cfg, cfg.keys.choice);
-    mseq.choice(t)    = choice;
+    [key, t_key] = wait_for_keys(cfg, cfg.keys.choice);   % 1 = F (left), 2 = J (right)
+    if first_left
+        choice = key;                              % left = first image
+    else
+        choice = 3 - key;                          % left = second image
+    end
+    mseq.key(t)       = key;
+    mseq.choice(t)    = choice;                    % 1 = first image, 2 = second image
     mseq.choice_rt(t) = t_key - mseq.choice_onset(t);
     mseq.correct(t)   = double(choice == mseq.correct_choice(t));
 
